@@ -2,7 +2,7 @@ import Wav from "./Wav";
 import FFT from "fft.js";
 import { weightingGainLinear, TimeWeighting, Weighting } from "./dsp";
 import SPL from "./SPL";
-import { nominalCenterForBandwidth } from "./rtaNominals";
+import { bandDefinitionsForBandwidth, nominalCenterForBandwidth } from "./rtaNominals";
 
 export const DEFAULT_MAX_FRAMES = 1500;
 
@@ -152,10 +152,52 @@ class RTA {
     private precomputeBandwidthBins(): void {
         const minFreq = this.minFrequency;
         const maxFreq = this.maxFrequency;
-        const baseRef = 1000;
         const binWidth = this.sampleRate / this.N;
         const edgeFactor = 10 ** (3 * this.bandwidth / 20);
 
+        const standardBands = bandDefinitionsForBandwidth(this.bandwidth, minFreq, maxFreq);
+
+        if (standardBands) {
+            for (const band of standardBands) {
+                const kStart = Math.max(0, Math.round(band.lower / binWidth));
+                const kEnd = Math.min(this.totalBins - 1, Math.round(band.upper / binWidth));
+
+                this.bandLookupTable.push({
+                    centerFrequency: band.center,
+                    lowerFrequency: band.lower,
+                    upperFrequency: band.upper,
+                    kStart,
+                    kEnd,
+                });
+            }
+        } else {
+            const centerFreqs = this.buildGeometricCenterFreqs(minFreq, maxFreq);
+
+            for (const fc of centerFreqs) {
+                const centerFrequency = this.nominalCenter(fc);
+                const fLower = fc / edgeFactor;
+                const fUpper = fc * edgeFactor;
+
+                const kStart = Math.max(0, Math.round(fLower / binWidth));
+                const kEnd = Math.min(this.totalBins - 1, Math.round(fUpper / binWidth));
+
+                this.bandLookupTable.push({
+                    centerFrequency,
+                    lowerFrequency: fLower,
+                    upperFrequency: fUpper,
+                    kStart,
+                    kEnd,
+                });
+            }
+        }
+
+        this.bandFrequencies = Float32Array.from(
+            this.bandLookupTable.map((band) => band.centerFrequency)
+        );
+    }
+
+    private buildGeometricCenterFreqs(minFreq: number, maxFreq: number): number[] {
+        const baseRef = 1000;
         const centerFreqs: number[] = [];
         let n = 0;
         let fc = baseRef;
@@ -174,25 +216,7 @@ class RTA {
             n++;
         } while (fc <= maxFreq);
 
-        for (const fcExact of centerFreqs) {
-            const fLower = fcExact / edgeFactor;
-            const fUpper = fcExact * edgeFactor;
-
-            const kStart = Math.max(0, Math.round(fLower / binWidth));
-            const kEnd = Math.min(this.totalBins - 1, Math.round(fUpper / binWidth));
-
-            this.bandLookupTable.push({
-                centerFrequency: this.nominalCenter(fcExact),
-                lowerFrequency: fLower,
-                upperFrequency: fUpper,
-                kStart: kStart,
-                kEnd: kEnd,
-            });
-        }
-
-        this.bandFrequencies = Float32Array.from(
-            this.bandLookupTable.map((band) => band.centerFrequency)
-        );
+        return centerFreqs;
     }
 
     private computeHopSamples(totalSamples: number, maxFrames: number): number {

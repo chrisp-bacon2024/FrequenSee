@@ -6,6 +6,13 @@
 
 import type { FrequencyBinData } from "../audio analysis/RTA";
 import type { Weighting } from "../audio analysis/dsp";
+import {
+    filterAxisTicksForWidth,
+    formatFrequencyAxis,
+    RTA_AXIS_MAX_HZ,
+    RTA_AXIS_MIN_HZ,
+    rtaLogFrequencyScale,
+} from "./rtaAxis";
 
 const Y_MIN = -100;
 const Y_MAX = 0;
@@ -13,6 +20,7 @@ const Y_MAX = 0;
 export type RtaChartOptions = {
     title: string;
     weighting: Weighting;
+    bandwidth: number;
     timeSec: number;
     durationSec: number;
 };
@@ -21,11 +29,6 @@ function bandLevelDbfs(band: FrequencyBinData, weighting: Weighting): number {
     if (weighting === "A") return band.dbfsA;
     if (weighting === "C") return band.dbfsC;
     return band.dbfs;
-}
-
-function formatFrequency(freq: number): string {
-    if (freq >= 1000) return `${(freq / 1000).toFixed(freq >= 10000 ? 0 : 1)}k`;
-    return String(freq);
 }
 
 export class RtaChart {
@@ -45,20 +48,15 @@ export class RtaChart {
 
         const width = cssWidth;
         const height = cssHeight;
-        const pad = { top: 36, right: 24, bottom: 52, left: 56 };
+        const useRotatedLabels = frame.length > 12;
+        const pad = { top: 36, right: 24, bottom: useRotatedLabels ? 88 : 64, left: 56 };
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
 
         const yMin = Y_MIN;
         const yMax = Y_MAX;
 
-        const minFreq = frame[0].frequency;
-        const maxFreq = frame[frame.length - 1].frequency;
-        const logMin = Math.log10(minFreq);
-        const logMax = Math.log10(maxFreq);
-
-        const xScale = (freq: number) =>
-            pad.left + ((Math.log10(freq) - logMin) / (logMax - logMin)) * plotW;
+        const xScale = (freq: number) => rtaLogFrequencyScale(freq, pad.left, plotW);
         const yScale = (levelDb: number) =>
             pad.top + (1 - (levelDb - yMin) / (yMax - yMin)) * plotH;
 
@@ -76,7 +74,7 @@ export class RtaChart {
         ctx.fillText(
             `${options.timeSec.toFixed(2)} s / ${options.durationSec.toFixed(2)} s · ${options.weighting}-weighted dBFS`,
             pad.left,
-            height - 12
+            height - 6
         );
 
         ctx.strokeStyle = "#252b3a";
@@ -96,22 +94,39 @@ export class RtaChart {
             ctx.fillText(value.toFixed(0), pad.left - 8, y + 4);
         }
 
-        const xTickFreqs = frame.filter((_, index) => index % Math.max(1, Math.floor(frame.length / 8)) === 0);
-        for (const band of xTickFreqs) {
-            const x = xScale(band.frequency);
+        const bandCenters = frame.map((band) => band.frequency);
+        const xTicks = useRotatedLabels
+            ? bandCenters
+            : filterAxisTicksForWidth(bandCenters, xScale);
+
+        for (const freq of xTicks) {
+            const x = xScale(freq);
             ctx.beginPath();
             ctx.moveTo(x, pad.top);
             ctx.lineTo(x, height - pad.bottom);
             ctx.stroke();
 
             ctx.fillStyle = "#8b95a8";
-            ctx.textAlign = "center";
-            ctx.fillText(formatFrequency(band.frequency), x, height - pad.bottom + 18);
+            ctx.save();
+            if (useRotatedLabels) {
+                ctx.translate(x, height - pad.bottom + 8);
+                ctx.rotate(-Math.PI / 4);
+                ctx.textAlign = "right";
+                ctx.fillText(formatFrequencyAxis(freq), 0, 0);
+            } else {
+                ctx.textAlign = "center";
+                ctx.fillText(formatFrequencyAxis(freq), x, height - pad.bottom + 16);
+            }
+            ctx.restore();
         }
 
         ctx.fillStyle = "#8b95a8";
         ctx.textAlign = "center";
-        ctx.fillText("Frequency (Hz)", pad.left + plotW / 2, height - 28);
+        ctx.fillText(
+            "Frequency (Hz)",
+            pad.left + plotW / 2,
+            height - (useRotatedLabels ? 8 : pad.bottom + 36)
+        );
 
         ctx.save();
         ctx.translate(12, pad.top + plotH / 2);
@@ -142,7 +157,9 @@ export class RtaChart {
             const barW = Math.max(1, xRight - xLeft - barGap);
             const barH = Math.max(0, yScale(yMin) - yScale(clampedLevel));
 
-            const t = (Math.log10(band.frequency) - logMin) / (logMax - logMin);
+            const t =
+                (Math.log10(band.frequency) - Math.log10(RTA_AXIS_MIN_HZ)) /
+                (Math.log10(RTA_AXIS_MAX_HZ) - Math.log10(RTA_AXIS_MIN_HZ));
             const hue = 210 - t * 50;
             ctx.fillStyle = `hsl(${hue}, 75%, 58%)`;
             ctx.fillRect(barX, yScale(clampedLevel), barW, barH);
