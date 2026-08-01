@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "audio files");
+const PUBLIC_DIR = join(__dirname, "..", "public");
 const SAMPLE_RATE = 44100;
 
 function peakForRmsDbFS(rmsDb: number): number {
@@ -165,6 +166,11 @@ function main(): void {
     const sweep = generateLogSweep(100, 10000, 10, -20);
     writeWavMono(join(OUT_DIR, "test_log_sweep.wav"), sweep);
 
+    const pinkSweep = generateLogSweep(20, 20000, 10, -20);
+    writeWavMono(join(OUT_DIR, "test_pink_sweep.wav"), pinkSweep);
+    mkdirSync(PUBLIC_DIR, { recursive: true });
+    writeWavMono(join(PUBLIC_DIR, "test_pink_sweep.wav"), pinkSweep);
+
     console.log("Generated test WAV files in:", OUT_DIR);
     console.log();
     console.log("test_two_level.wav");
@@ -185,6 +191,11 @@ function main(): void {
     console.log("test_log_sweep.wav");
     console.log("  100 Hz → 10 kHz log sweep @ -20 dBFS RMS (approx per instant freq)");
     console.log("  Expected Z varies; useful for visual weighting differences");
+    console.log();
+    console.log("test_pink_sweep.wav");
+    console.log("  20 Hz → 20 kHz log sweep @ -20 dBFS RMS (10 s)");
+    console.log(`  Measured RMS: ${rmsDbFS(pinkSweep).toFixed(2)} dBFS`);
+    console.log("  Default browser demo file (also copied to public/)");
 }
 
 main();

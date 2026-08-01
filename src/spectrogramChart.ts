@@ -5,6 +5,14 @@
  */
 
 import type { Weighting } from "../audio analysis/dsp";
+import {
+    filterAxisTicksForWidth,
+    formatFrequencyAxis,
+    RTA_AXIS_MAX_HZ,
+    RTA_AXIS_MIN_HZ,
+    rtaAxisTickFrequencies,
+    rtaLogFrequencyScaleY,
+} from "./rtaAxis";
 
 const DB_MIN = -100;
 const DB_MAX = 0;
@@ -18,14 +26,10 @@ export type SpectrogramDataSource = {
 export type SpectrogramChartOptions = {
     title: string;
     weighting: Weighting;
+    bandwidth: number;
     playheadSec: number;
     durationSec: number;
 };
-
-function formatFrequency(freq: number): string {
-    if (freq >= 1000) return `${(freq / 1000).toFixed(freq >= 10000 ? 0 : 1)}k`;
-    return String(freq);
-}
 
 function levelToRgb(levelDb: number, freqNorm: number): [number, number, number] {
     const t = Math.max(0, Math.min(1, (levelDb - DB_MIN) / (DB_MAX - DB_MIN)));
@@ -86,18 +90,14 @@ export class SpectrogramChart {
 
         const width = cssWidth;
         const height = cssHeight;
-        const pad = { top: 36, right: 24, bottom: 52, left: 56 };
+        const pad = { top: 36, right: 24, bottom: 64, left: 56 };
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
         const plotBottom = pad.top + plotH;
+        const logMin = Math.log10(RTA_AXIS_MIN_HZ);
+        const logMax = Math.log10(RTA_AXIS_MAX_HZ);
 
-        const minFreq = bandFrequencies[0];
-        const maxFreq = bandFrequencies[bandFrequencies.length - 1];
-        const logMin = Math.log10(minFreq);
-        const logMax = Math.log10(maxFreq);
-
-        const yForFreq = (freq: number) =>
-            pad.top + (1 - (Math.log10(freq) - logMin) / (logMax - logMin)) * plotH;
+        const yForFreq = (freq: number) => rtaLogFrequencyScaleY(freq, pad.top, plotH);
 
         const numBands = bandFrequencies.length;
         const bandBounds: { yTop: number; yBottom: number; freqNorm: number }[] = [];
@@ -146,14 +146,20 @@ export class SpectrogramChart {
         ctx.fillText(
             `${options.weighting}-weighted dBFS · ${options.durationSec.toFixed(2)} s`,
             pad.left,
-            height - 12
+            height - 6
         );
 
         ctx.strokeStyle = "#252b3a";
         ctx.lineWidth = 1;
 
-        for (let index = 0; index < numBands; index += Math.max(1, Math.floor(numBands / 6))) {
-            const freq = bandFrequencies[index];
+        const yScaleForFilter = (freq: number) => yForFreq(freq);
+        const yTicks = filterAxisTicksForWidth(
+            rtaAxisTickFrequencies(options.bandwidth),
+            yScaleForFilter,
+            28
+        );
+
+        for (const freq of yTicks) {
             const y = yForFreq(freq);
             ctx.beginPath();
             ctx.moveTo(pad.left, y);
@@ -162,7 +168,7 @@ export class SpectrogramChart {
 
             ctx.fillStyle = "#8b95a8";
             ctx.textAlign = "right";
-            ctx.fillText(formatFrequency(freq), pad.left - 8, y + 4);
+            ctx.fillText(formatFrequencyAxis(freq), pad.left - 8, y + 4);
         }
 
         const xTicks = 5;
@@ -181,7 +187,7 @@ export class SpectrogramChart {
 
         ctx.fillStyle = "#8b95a8";
         ctx.textAlign = "center";
-        ctx.fillText("Time (s)", pad.left + plotW / 2, height - 28);
+        ctx.fillText("Time (s)", pad.left + plotW / 2, height - pad.bottom + 36);
 
         ctx.save();
         ctx.translate(12, pad.top + plotH / 2);

@@ -44,7 +44,7 @@ const TRACES: TraceConfig[] = [
 ];
 
 const STEP_MS = 100;
-const DEFAULT_WAV = `${import.meta.env.BASE_URL}test_1kHz.wav`;
+const DEFAULT_WAV = `${import.meta.env.BASE_URL}test_pink_sweep.wav`;
 const RTA_FFT_SIZE = 2048;
 
 const fileInput = document.getElementById("file-input") as HTMLInputElement;
@@ -315,6 +315,7 @@ function setViewMode(mode: ViewMode): void {
     viewMode = mode;
     const isRta = mode === "rta";
 
+    viewSelect.value = mode;
     chartCanvas.hidden = isRta;
     rtaStack.hidden = !isRta;
     timeSeriesBar.hidden = isRta;
@@ -460,6 +461,7 @@ function renderRtaGraph(timeSec: number): void {
     rtaChart.draw(frame, {
         title: "RTA Spectrum",
         weighting: rtaWeighting,
+        bandwidth: rtaBandwidth,
         timeSec,
         durationSec: currentWav.duration,
     });
@@ -467,6 +469,7 @@ function renderRtaGraph(timeSec: number): void {
     spectrogramChart.draw(currentSpectrogram, {
         title: "Spectrogram",
         weighting: rtaWeighting,
+        bandwidth: rtaBandwidth,
         playheadSec: timeSec,
         durationSec: currentWav.duration,
     });
@@ -569,7 +572,7 @@ async function loadFromFile(file: File): Promise<void> {
 async function loadDefault(): Promise<void> {
     const wav = new Wav(DEFAULT_WAV);
     await wav.load(audioContext);
-    await analyzeWav(wav, "test_1kHz.wav (default)");
+    await analyzeWav(wav, "test_pink_sweep.wav (default)");
 }
 
 populateSeriesToggles();
