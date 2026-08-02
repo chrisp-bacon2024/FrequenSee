@@ -19,7 +19,7 @@ const DB_MAX = 0;
 
 export type SpectrogramDataSource = {
     getFrameCount(): number;
-    bandFrequencies: Float32Array;
+    bandFrequencies: readonly number[];
     getLevelDbfs(frameIndex: number, bandIndex: number, weighting: Weighting): number;
 };
 

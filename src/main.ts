@@ -44,10 +44,18 @@ const TRACES: TraceConfig[] = [
 ];
 
 const STEP_MS = 100;
-const DEFAULT_WAV = `${import.meta.env.BASE_URL}test_pink_sweep.wav`;
 const RTA_FFT_SIZE = 2048;
 
+const SAMPLE_FILES = [
+    "test_pink_sweep.wav",
+    "test_pink.wav",
+    "test_1kHz.wav",
+] as const;
+
+const DEFAULT_SAMPLE = SAMPLE_FILES[0];
+
 const fileInput = document.getElementById("file-input") as HTMLInputElement;
+const sampleSelect = document.getElementById("sample-select") as HTMLSelectElement;
 const viewSelect = document.getElementById("view-select") as HTMLSelectElement;
 const rtaWeightingControl = document.getElementById("rta-weighting-control") as HTMLLabelElement;
 const rtaWeightingSelect = document.getElementById("rta-weighting-select") as HTMLSelectElement;
@@ -388,6 +396,7 @@ function setLoading(isLoading: boolean, message = "Analyzing audio…"): void {
     loading.hidden = !isLoading;
     loading.textContent = message;
     fileInput.disabled = isLoading;
+    sampleSelect.disabled = isLoading;
     playBtn.disabled = isLoading || !currentWav?.audioBuffer;
 
     seriesToggles.querySelectorAll("input").forEach((input) => {
@@ -564,19 +573,38 @@ async function analyzeWav(wav: Wav, fileName: string): Promise<void> {
 }
 
 async function loadFromFile(file: File): Promise<void> {
+    const customOption = sampleSelect.querySelector('option[value="custom"]') as HTMLOptionElement;
+    customOption.textContent = file.name;
+    customOption.hidden = false;
+    sampleSelect.value = "custom";
+
     const wav = new Wav(file);
     await wav.load(audioContext);
     await analyzeWav(wav, file.name);
 }
 
-async function loadDefault(): Promise<void> {
-    const wav = new Wav(DEFAULT_WAV);
+async function loadSample(fileName: string): Promise<void> {
+    if (!(SAMPLE_FILES as readonly string[]).includes(fileName)) return;
+
+    sampleSelect.value = fileName;
+    fileInput.value = "";
+    const url = `${import.meta.env.BASE_URL}${fileName}`;
+    const wav = new Wav(url);
     await wav.load(audioContext);
-    await analyzeWav(wav, "test_pink_sweep.wav (default)");
+    await analyzeWav(wav, fileName);
 }
 
 populateSeriesToggles();
 setViewMode("time");
+
+sampleSelect.addEventListener("change", () => {
+    const value = sampleSelect.value;
+    if (!value || value === "custom") return;
+    void loadSample(value).catch((error: unknown) => {
+        meta.innerHTML = `<span>Failed to load sample: ${String(error)}</span>`;
+        console.error(error);
+    });
+});
 
 viewSelect.addEventListener("change", () => {
     setViewMode(viewSelect.value as ViewMode);
@@ -625,16 +653,18 @@ seekSlider.addEventListener("change", () => {
 
 fileInput.addEventListener("change", () => {
     const file = fileInput.files?.[0];
-    if (file) {
-        void loadFromFile(file);
-    }
+    if (!file) return;
+    void loadFromFile(file).catch((error: unknown) => {
+        meta.innerHTML = `<span>Failed to load WAV: ${String(error)}</span>`;
+        console.error(error);
+    });
 });
 
 window.addEventListener("resize", () => {
     renderActiveView(getPlaybackTimeSec());
 });
 
-void loadDefault().catch((error: unknown) => {
+void loadSample(DEFAULT_SAMPLE).catch((error: unknown) => {
     meta.innerHTML = `<span>Failed to load default WAV: ${String(error)}</span>`;
     console.error(error);
 });
