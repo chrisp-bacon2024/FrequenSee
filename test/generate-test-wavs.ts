@@ -168,7 +168,12 @@ function main(): void {
 
     const pinkSweep = generateLogSweep(20, 20000, 10, -20);
     writeWavMono(join(OUT_DIR, "test_pink_sweep.wav"), pinkSweep);
+
     mkdirSync(PUBLIC_DIR, { recursive: true });
+    const oneKhz = generateSineSegment(1000, 10, -20);
+    writeWavMono(join(OUT_DIR, "test_1kHz.wav"), oneKhz);
+    writeWavMono(join(PUBLIC_DIR, "test_1kHz.wav"), oneKhz);
+    writeWavMono(join(PUBLIC_DIR, "test_pink.wav"), pink);
     writeWavMono(join(PUBLIC_DIR, "test_pink_sweep.wav"), pinkSweep);
 
     console.log("Generated test WAV files in:", OUT_DIR);

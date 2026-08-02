@@ -44,7 +44,7 @@ class RTA {
     private hopSamples: number = 2048;
     private averagingDepth: number = 1;
 
-    bandFrequencies: Float32Array = new Float32Array(0);
+    bandFrequencies: number[] = [];
     private dbfsZFrames: Float32Array[] = [];
     private dbfsAFrames: Float32Array[] = [];
     private dbfsCFrames: Float32Array[] = [];
@@ -191,9 +191,7 @@ class RTA {
             }
         }
 
-        this.bandFrequencies = Float32Array.from(
-            this.bandLookupTable.map((band) => band.centerFrequency)
-        );
+        this.bandFrequencies = this.bandLookupTable.map((band) => band.centerFrequency);
     }
 
     private buildGeometricCenterFreqs(minFreq: number, maxFreq: number): number[] {

@@ -97,6 +97,10 @@ h1 {
     width: 9.5rem;
 }
 
+#sample-select {
+    min-width: 14rem;
+}
+
 .series-bar {
     display: flex;
     flex-wrap: wrap;

@@ -14,7 +14,10 @@ export function formatFrequencyAxis(freq: number): string {
         const text = k.toFixed(2).replace(/\.?0+$/, "");
         return `${text}k`;
     }
-    return String(freq);
+
+    // Trim float32 / geometric-center noise (e.g. 22.399999618530273 → "22.4")
+    const rounded = Math.round(freq * 100) / 100;
+    return String(rounded);
 }
 
 /** All IEC nominal center frequencies for a bandwidth (20 Hz–20 kHz). */

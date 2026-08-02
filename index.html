@@ -16,7 +16,16 @@
                 </div>
                 <div class="controls">
                     <label class="control">
-                        <span>WAV file</span>
+                        <span>Sample</span>
+                        <select id="sample-select">
+                            <option value="test_pink_sweep.wav" selected>Pink sweep (20 Hz–20 kHz)</option>
+                            <option value="test_pink.wav">Pink noise</option>
+                            <option value="test_1kHz.wav">1 kHz tone</option>
+                            <option value="custom" hidden>Custom upload</option>
+                        </select>
+                    </label>
+                    <label class="control">
+                        <span>Upload WAV</span>
                         <input type="file" id="file-input" accept="audio/wav,audio/*" />
                     </label>
                     <label class="control">
