@@ -36,6 +36,10 @@ npm run generate:test-wavs    # Regenerate synthetic test WAV files
 
 The build uses relative paths (`base: "./"` in `vite.config.ts`), so the same `dist/` works at both addresses.
 
+### Styling
+
+The app uses the shared theme from christophermpalmer.com (`https://christophermpalmer.com/shared/theme/v1/theme.css`, linked in `index.html`) for colours, type, spacing and the standard controls, so it matches the portfolio and picks up theme changes. `src/style.css` holds only this app's layout and special controls (the toolbar, trace toggles, playback bar), written with the theme's variables. The charts read the same variables for their text and gridlines (`src/ink.ts`); the trace, bar and spectrogram colours are the app's own, and the spectrogram's plot area stays dark, like an analyser display.
+
 ---
 
 ## Core ideas (plain language)

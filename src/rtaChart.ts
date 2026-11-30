@@ -13,6 +13,7 @@ import {
     RTA_AXIS_MIN_HZ,
     rtaLogFrequencyScale,
 } from "./rtaAxis";
+import { ink } from "./ink";
 
 const Y_MIN = -100;
 const Y_MAX = 0;
@@ -61,23 +62,27 @@ export class RtaChart {
             pad.top + (1 - (levelDb - yMin) / (yMax - yMin)) * plotH;
 
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = "#171b26";
+        ctx.fillStyle = ink.surface;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.fillStyle = "#e8ecf4";
-        ctx.font = "600 15px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = ink.title;
+        ctx.font = ink.titleFont();
         ctx.textAlign = "left";
         ctx.fillText(options.title, pad.left, 24);
 
-        ctx.fillStyle = "#8b95a8";
-        ctx.font = "12px Segoe UI, system-ui, sans-serif";
-        ctx.fillText(
-            `${options.timeSec.toFixed(2)} s / ${options.durationSec.toFixed(2)} s · ${options.weighting}-weighted dBFS`,
-            pad.left,
-            height - 6
-        );
+        ctx.fillStyle = ink.label;
+        ctx.font = ink.labelFont();
+        // On narrow charts this caption would collide with the axis title;
+        // the playback bar and the Weighting menu already show the same.
+        if (width >= 520) {
+            ctx.fillText(
+                `${options.timeSec.toFixed(2)} s / ${options.durationSec.toFixed(2)} s · ${options.weighting}-weighted dBFS`,
+                pad.left,
+                height - 6
+            );
+        }
 
-        ctx.strokeStyle = "#252b3a";
+        ctx.strokeStyle = ink.grid;
         ctx.lineWidth = 1;
 
         const yTicks = 5;
@@ -89,7 +94,7 @@ export class RtaChart {
             ctx.lineTo(width - pad.right, y);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
+            ctx.fillStyle = ink.label;
             ctx.textAlign = "right";
             ctx.fillText(value.toFixed(0), pad.left - 8, y + 4);
         }
@@ -106,7 +111,7 @@ export class RtaChart {
             ctx.lineTo(x, height - pad.bottom);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
+            ctx.fillStyle = ink.label;
             ctx.save();
             if (useRotatedLabels) {
                 ctx.translate(x, height - pad.bottom + 8);
@@ -120,7 +125,7 @@ export class RtaChart {
             ctx.restore();
         }
 
-        ctx.fillStyle = "#8b95a8";
+        ctx.fillStyle = ink.label;
         ctx.textAlign = "center";
         ctx.fillText(
             "Frequency (Hz)",
@@ -161,7 +166,8 @@ export class RtaChart {
                 (Math.log10(band.frequency) - Math.log10(RTA_AXIS_MIN_HZ)) /
                 (Math.log10(RTA_AXIS_MAX_HZ) - Math.log10(RTA_AXIS_MIN_HZ));
             const hue = 210 - t * 50;
-            ctx.fillStyle = `hsl(${hue}, 75%, 58%)`;
+            // Darker than on a dark background, so the bars stand out on white.
+            ctx.fillStyle = `hsl(${hue}, 75%, 45%)`;
             ctx.fillRect(barX, yScale(clampedLevel), barW, barH);
         }
     }

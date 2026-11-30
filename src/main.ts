@@ -35,12 +35,12 @@ type TraceConfig = {
 };
 
 const TRACES: TraceConfig[] = [
-    { key: "SPLZ", label: "SPLZ", color: "#5b9cff", kind: "SPL", weighting: "Z", defaultOn: true },
-    { key: "SPLA", label: "SPLA", color: "#ff6b8a", kind: "SPL", weighting: "A", defaultOn: false },
-    { key: "SPLC", label: "SPLC", color: "#ffd166", kind: "SPL", weighting: "C", defaultOn: false },
-    { key: "LZEQ", label: "LZEQ", color: "#7bdcb5", kind: "LEQ", weighting: "Z", dashed: true, defaultOn: false },
-    { key: "LAEQ", label: "LAEQ", color: "#c792ea", kind: "LEQ", weighting: "A", dashed: true, defaultOn: false },
-    { key: "LCEQ", label: "LCEQ", color: "#f78c6c", kind: "LEQ", weighting: "C", dashed: true, defaultOn: false },
+    { key: "SPLZ", label: "SPLZ", color: "#2563eb", kind: "SPL", weighting: "Z", defaultOn: true },
+    { key: "SPLA", label: "SPLA", color: "#db2777", kind: "SPL", weighting: "A", defaultOn: false },
+    { key: "SPLC", label: "SPLC", color: "#b45309", kind: "SPL", weighting: "C", defaultOn: false },
+    { key: "LZEQ", label: "LZEQ", color: "#059669", kind: "LEQ", weighting: "Z", dashed: true, defaultOn: false },
+    { key: "LAEQ", label: "LAEQ", color: "#7c3aed", kind: "LEQ", weighting: "A", dashed: true, defaultOn: false },
+    { key: "LCEQ", label: "LCEQ", color: "#ea580c", kind: "LEQ", weighting: "C", dashed: true, defaultOn: false },
 ];
 
 const STEP_MS = 100;

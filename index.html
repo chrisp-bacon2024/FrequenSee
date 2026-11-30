@@ -1,81 +1,95 @@
 <!DOCTYPE html>
-<!-- SPL Visualizer: upload a WAV and view SPL / Leq / RTA graphs. See README.md. -->
+<!-- FrequenSee: upload a WAV and view SPL / Leq / RTA graphs. See README.md. -->
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>SPL Visualizer</title>
+        <title>FrequenSee</title>
+        <meta name="description" content="Analyze WAV audio like a sound level meter: SPL and Leq over time with A, C and Z weighting, a real-time spectrum and a spectrogram." />
+        <!-- Shared theme from christophermpalmer.com: colours, type and the
+             standard controls. The portfolio build points this at its own copy
+             when the app is hosted there. -->
+        <link rel="stylesheet" href="https://christophermpalmer.com/shared/theme/v1/theme.css" />
         <link rel="stylesheet" href="/src/style.css" />
     </head>
     <body>
         <div class="app">
             <header class="header">
-                <div>
-                    <h1>SPL Visualizer</h1>
-                    <p class="subtitle">Sound level and RTA analysis</p>
-                </div>
-                <div class="controls">
-                    <label class="control">
-                        <span>Sample</span>
-                        <select id="sample-select">
-                            <option value="test_pink_sweep.wav" selected>Pink sweep (20 Hz–20 kHz)</option>
-                            <option value="test_pink.wav">Pink noise</option>
-                            <option value="test_1kHz.wav">1 kHz tone</option>
-                            <option value="custom" hidden>Custom upload</option>
-                        </select>
-                    </label>
-                    <label class="control">
-                        <span>Upload WAV</span>
-                        <input type="file" id="file-input" accept="audio/wav,audio/*" />
-                    </label>
-                    <label class="control">
-                        <span>View</span>
-                        <select id="view-select">
-                            <option value="time">Level over time</option>
-                            <option value="rta">RTA spectrum</option>
-                        </select>
-                    </label>
-                    <label class="control rta-only" id="rta-weighting-control" hidden>
-                        <span>RTA weighting</span>
-                        <select id="rta-weighting-select">
-                            <option value="Z">Z</option>
-                            <option value="A">A</option>
-                            <option value="C">C</option>
-                        </select>
-                    </label>
-                    <label class="control rta-only" id="rta-bandwidth-control" hidden>
-                        <span>RTA bandwidth</span>
-                        <select id="rta-bandwidth-select">
-                            <option value="1">1/1 octave</option>
-                            <option value="0.3333333333" selected>1/3 octave</option>
-                            <option value="0.1666666667">1/6 octave</option>
-                        </select>
-                    </label>
-                    <label class="control rta-only" id="rta-averaging-control" hidden>
-                        <span>RTA averaging</span>
-                        <select id="rta-averaging-select">
-                            <option value="1" selected>1 frame (none)</option>
-                            <option value="2">2 frames</option>
-                            <option value="4">4 frames</option>
-                            <option value="8">8 frames</option>
-                            <option value="16">16 frames</option>
-                        </select>
-                    </label>
-                </div>
+                <h1 class="page-title">FrequenSee</h1>
+                <p class="subtitle">Sound level and spectrum analysis for WAV files</p>
             </header>
+
+            <section class="toolbar" aria-label="Controls">
+                <section class="toolbar__section" aria-labelledby="audio-title">
+                    <h2 class="section-title" id="audio-title">Audio</h2>
+                    <div class="controls">
+                        <label class="control">
+                            <span class="control__label">Sample</span>
+                            <select class="select" id="sample-select">
+                                <option value="test_pink_sweep.wav" selected>Pink sweep (20 Hz–20 kHz)</option>
+                                <option value="test_pink.wav">Pink noise</option>
+                                <option value="test_1kHz.wav">1 kHz tone</option>
+                                <option value="custom" hidden>Custom upload</option>
+                            </select>
+                        </label>
+                        <label class="control">
+                            <span class="control__label">Upload WAV</span>
+                            <input class="file-input" type="file" id="file-input" accept="audio/wav,audio/*" />
+                        </label>
+                    </div>
+                </section>
+                <section class="toolbar__section" aria-labelledby="display-title">
+                    <h2 class="section-title" id="display-title">Display</h2>
+                    <div class="controls">
+                        <label class="control">
+                            <span class="control__label">View</span>
+                            <select class="select" id="view-select">
+                                <option value="time">Level over time</option>
+                                <option value="rta">RTA spectrum</option>
+                            </select>
+                        </label>
+                        <label class="control rta-only" id="rta-weighting-control" hidden>
+                            <span class="control__label">Weighting</span>
+                            <select class="select" id="rta-weighting-select">
+                                <option value="Z">Z</option>
+                                <option value="A">A</option>
+                                <option value="C">C</option>
+                            </select>
+                        </label>
+                        <label class="control rta-only" id="rta-bandwidth-control" hidden>
+                            <span class="control__label">Bandwidth</span>
+                            <select class="select" id="rta-bandwidth-select">
+                                <option value="1">1/1 octave</option>
+                                <option value="0.3333333333" selected>1/3 octave</option>
+                                <option value="0.1666666667">1/6 octave</option>
+                            </select>
+                        </label>
+                        <label class="control rta-only" id="rta-averaging-control" hidden>
+                            <span class="control__label">Averaging</span>
+                            <select class="select" id="rta-averaging-select">
+                                <option value="1" selected>1 frame (none)</option>
+                                <option value="2">2 frames</option>
+                                <option value="4">4 frames</option>
+                                <option value="8">8 frames</option>
+                                <option value="16">16 frames</option>
+                            </select>
+                        </label>
+                    </div>
+                </section>
+            </section>
 
             <section class="meta" id="meta"></section>
 
             <section class="playback-bar" id="playback-bar" hidden>
-                <button type="button" class="play-btn" id="play-btn" aria-label="Play">▶</button>
-                <input type="range" id="seek-slider" min="0" max="1000" value="0" step="1" />
+                <button type="button" class="btn play-btn" id="play-btn" aria-label="Play">▶</button>
+                <input class="range" type="range" id="seek-slider" min="0" max="1000" value="0" step="1" aria-label="Position" />
                 <span class="playback-time" id="playback-time">0:00 / 0:00</span>
             </section>
 
             <section class="chart-panel">
                 <div class="series-bar" id="time-series-bar">
-                    <span class="series-bar-label">Traces</span>
-                    <div class="series-toggles" id="series-toggles"></div>
+                    <span class="series-bar-label" id="traces-label">Traces</span>
+                    <div class="series-toggles" id="series-toggles" role="group" aria-labelledby="traces-label"></div>
                 </div>
                 <canvas id="chart" width="960" height="420"></canvas>
                 <div class="rta-stack" id="rta-stack" hidden>

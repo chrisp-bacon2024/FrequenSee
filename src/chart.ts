@@ -1,3 +1,4 @@
+import { ink } from "./ink";
 /**
  * Canvas line chart for SPL / Leq vs time.
  *
@@ -71,15 +72,15 @@ export class SplChart {
 
         ctx.clearRect(0, 0, width, height);
 
-        ctx.fillStyle = "#171b26";
+        ctx.fillStyle = ink.surface;
         ctx.fillRect(0, 0, width, height);
 
-        ctx.fillStyle = "#e8ecf4";
-        ctx.font = "600 15px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = ink.title;
+        ctx.font = ink.titleFont();
         ctx.textAlign = "left";
         ctx.fillText(options.title, pad.left, 24);
 
-        ctx.strokeStyle = "#252b3a";
+        ctx.strokeStyle = ink.grid;
         ctx.lineWidth = 1;
 
         const yTicks = 6;
@@ -91,8 +92,8 @@ export class SplChart {
             ctx.lineTo(width - pad.right, y);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
-            ctx.font = "12px Segoe UI, system-ui, sans-serif";
+            ctx.fillStyle = ink.label;
+            ctx.font = ink.labelFont();
             ctx.textAlign = "right";
             ctx.fillText(value.toFixed(1), pad.left - 8, y + 4);
         }
@@ -106,13 +107,13 @@ export class SplChart {
             ctx.lineTo(x, height - pad.bottom);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
+            ctx.fillStyle = ink.label;
             ctx.textAlign = "center";
             ctx.fillText(value.toFixed(1), x, height - pad.bottom + 20);
         }
 
-        ctx.fillStyle = "#8b95a8";
-        ctx.font = "12px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = ink.label;
+        ctx.font = ink.labelFont();
         ctx.textAlign = "center";
         ctx.fillText("Time (s)", pad.left + plotW / 2, height - 8);
 
@@ -128,14 +129,12 @@ export class SplChart {
 
         if (options.playheadSec !== undefined && options.playheadSec >= 0) {
             const x = xScale(Math.min(options.playheadSec, xMax));
-            ctx.strokeStyle = "#ff6b8a";
-            ctx.lineWidth = 2;
-            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = ink.playhead;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(x, pad.top);
             ctx.lineTo(x, height - pad.bottom);
             ctx.stroke();
-            ctx.setLineDash([]);
         }
     }
 

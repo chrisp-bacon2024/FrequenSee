@@ -1,114 +1,257 @@
-:root {
-    color-scheme: dark;
-    --bg: #0f1117;
-    --panel: #171b26;
-    --border: #2a3142;
-    --text: #e8ecf4;
-    --muted: #8b95a8;
-    --accent: #5b9cff;
-    --accent-dim: #3d6fbf;
-    --grid: #252b3a;
-}
+/*
+ * FrequenSee layout and app-specific controls.
+ *
+ * Colours, type, spacing and the standard controls (.btn, .select, .range,
+ * .page-title, .section-title) come from the christophermpalmer.com theme,
+ * linked in index.html, so theme changes reach this app too. This file only
+ * lays the app out and styles what the theme doesn't have, always with the
+ * theme's variables. The chart canvases read the same variables (src/ink.ts).
+ */
 
-* {
+/* ---- Page basics (the theme styles components, not elements) ---- */
+
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
     min-height: 100vh;
-    font-family: "Segoe UI", system-ui, sans-serif;
-    background: radial-gradient(circle at top, #1a2030 0%, var(--bg) 55%);
-    color: var(--text);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-ui);
+    line-height: var(--leading-ui);
+}
+
+:where(button, input, select, label):focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-focus-halo);
 }
 
 .app {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 2rem 1.5rem 3rem;
+    padding: var(--space-8) var(--space-5) var(--space-12);
 }
+
+/* ---- Title ---- */
 
 .header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-h1 {
-    margin: 0 0 0.25rem;
-    font-size: 1.75rem;
-    font-weight: 600;
+    margin-bottom: var(--space-6);
+    text-align: center;
 }
 
 .subtitle {
+    margin: var(--space-3) 0 0;
+    color: var(--color-label);
+    font-size: 18px;
+}
+
+/* ---- Toolbar: Audio | Display ---- */
+
+.toolbar {
+    display: flex;
+    gap: var(--space-4) var(--space-8);
+    margin-bottom: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--color-surface);
+}
+
+.toolbar__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2-5);
+    min-width: 0;
+}
+
+/* Display grows with the RTA options; its controls wrap inside it. */
+.toolbar__section:last-child {
+    flex: 1;
+}
+
+.toolbar__section + .toolbar__section {
+    padding-left: var(--space-8);
+    border-left: 1px solid var(--color-rule);
+}
+
+.toolbar .section-title {
     margin: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
 }
 
 .controls {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: flex-end;
-    gap: 1rem;
+    align-items: flex-start;
+    gap: var(--space-3) var(--space-4);
 }
 
 .control {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    gap: var(--space-1);
 }
 
-.control input[type="file"],
-.control select {
-    min-width: 220px;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel);
-    color: var(--text);
-    font-size: 0.95rem;
+.control__label {
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-caption);
+    text-transform: uppercase;
+    color: var(--color-label);
 }
 
 .control[hidden] {
     display: none;
 }
 
-.control.rta-only select {
+#sample-select {
+    min-width: 14rem;
+}
+
+#view-select {
+    min-width: 11rem;
+}
+
+/* The file picker's button looks like the theme's .btn. */
+.file-input {
+    max-width: 17rem;
+    font: inherit;
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+}
+
+.file-input::file-selector-button {
+    margin-right: var(--space-2);
+    padding: 6px 14px;
+    border: var(--border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text-ui);
+    font: inherit;
+    font-size: var(--font-size-ui);
+    cursor: pointer;
+}
+
+.file-input:hover::file-selector-button {
+    background: var(--color-hover-bg);
+}
+
+@media (max-width: 700px) {
+    .toolbar {
+        flex-direction: column;
+    }
+
+    .toolbar__section + .toolbar__section {
+        padding-left: 0;
+        padding-top: var(--space-4);
+        border-left: 0;
+        border-top: 1px solid var(--color-rule);
+    }
+
+    .toolbar__section {
+        width: 100%;
+    }
+
+    #sample-select,
+    #view-select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .controls > .control:not(.rta-only) {
+        flex: 1 1 100%;
+    }
+}
+
+/* ---- File details ---- */
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5) var(--space-5);
+    margin-bottom: var(--space-4);
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+}
+
+.meta span strong {
+    color: var(--color-text-ui);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Playback ---- */
+
+.playback-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-2-5) var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--color-surface);
+}
+
+.playback-bar[hidden] {
+    display: none;
+}
+
+/* Icon-only .btn (BRAND_GUIDELINES 4.8). */
+.play-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    line-height: 1;
+}
+
+.play-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#seek-slider {
+    flex: 1;
     min-width: 0;
 }
 
-#rta-weighting-select {
-    width: 4.5rem;
+.playback-time {
+    flex-shrink: 0;
+    min-width: 6.5rem;
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+    text-align: right;
 }
 
-#rta-bandwidth-select {
-    width: 7.5rem;
-}
+/* ---- Chart panel ---- */
 
-#rta-averaging-select {
-    width: 9.5rem;
-}
-
-#sample-select {
-    min-width: 14rem;
+.chart-panel {
+    position: relative;
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--color-surface);
 }
 
 .series-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-rule);
 }
 
 .series-bar[hidden] {
@@ -116,58 +259,63 @@ h1 {
 }
 
 .series-bar-label {
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: var(--font-size-label);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-section);
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--color-label);
 }
 
 .series-toggles {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--space-2);
     flex: 1;
 }
 
+/* Trace toggles: the theme's button, navy when on, with a sliver of the
+   trace's colour along the bottom (as on the Pathfinding Visualizer's
+   algorithm buttons), faded when the trace is off. */
 .series-toggle {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.4rem 0.75rem 0.4rem 0.55rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--muted);
-    font-size: 0.82rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    gap: var(--space-1-5);
+    padding: 6px 12px 8px;
+    border: var(--border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text-ui);
+    font-size: var(--font-size-small);
     cursor: pointer;
     user-select: none;
-    transition:
-        border-color 0.18s ease,
-        background 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease,
-        transform 0.12s ease;
+    box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--series-color) 30%, transparent);
+    transition: background var(--transition-fast), color var(--transition-fast);
 }
 
-.series-toggle:hover:not(:has(input:disabled)) {
-    border-color: color-mix(in srgb, var(--series-color, var(--accent)) 45%, var(--border));
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
+.series-toggle:hover:not(.is-active):not(:has(input:disabled)) {
+    background: var(--color-hover-bg);
 }
 
 .series-toggle.is-active {
-    border-color: color-mix(in srgb, var(--series-color, var(--accent)) 55%, var(--border));
-    background: color-mix(in srgb, var(--series-color, var(--accent)) 12%, transparent);
-    color: var(--text);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--series-color, var(--accent)) 18%, transparent);
+    border-color: var(--color-selected-border);
+    background: var(--color-selected-bg);
+    color: var(--color-selected-text);
+    box-shadow: inset 0 -4px 0 var(--series-color);
 }
 
-.series-toggle:active:not(:has(input:disabled)) {
-    transform: scale(0.97);
+.series-toggle.is-active:hover {
+    background: var(--color-selected-bg-hover);
+}
+
+.series-toggle:has(input:focus-visible) {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+}
+
+.series-toggle:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .series-toggle input {
@@ -178,27 +326,21 @@ h1 {
     pointer-events: none;
 }
 
+/* A short line in the trace's style: solid for SPL, dashed for Leq. */
 .series-swatch {
-    --series-color: var(--accent);
     display: block;
-    width: 18px;
+    width: 16px;
     height: 3px;
     border-radius: 2px;
     background: var(--series-color);
-    opacity: 0.35;
-    transition: opacity 0.18s ease;
 }
 
 .series-swatch.is-dashed {
-    background: repeating-linear-gradient(
-        90deg,
-        var(--series-color) 0 5px,
-        transparent 5px 8px
-    );
+    background: repeating-linear-gradient(90deg, var(--series-color) 0 5px, transparent 5px 8px);
 }
 
 .series-toggle.is-active .series-swatch {
-    opacity: 1;
+    outline: 1px solid rgba(255, 255, 255, 0.85);
 }
 
 .series-label {
@@ -206,98 +348,17 @@ h1 {
 }
 
 .series-kind {
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 0.12rem 0.35rem;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--muted);
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-muted);
+    color: var(--color-label);
+    font-size: var(--font-size-micro);
+    font-weight: var(--font-weight-semibold);
 }
 
 .series-toggle.is-active .series-kind {
-    background: rgba(255, 255, 255, 0.08);
-    color: color-mix(in srgb, var(--series-color, var(--accent)) 70%, var(--text));
-}
-
-.meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
-    color: var(--muted);
-}
-
-.meta span strong {
-    color: var(--text);
-    font-weight: 500;
-}
-
-.chart-panel {
-    position: relative;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--panel);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-}
-
-.playback-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding: 0.65rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--panel);
-}
-
-.playback-bar[hidden] {
-    display: none;
-}
-
-.play-btn {
-    flex-shrink: 0;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--accent) 18%, var(--panel));
-    color: var(--text);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
-}
-
-.play-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent) 30%, var(--panel));
-}
-
-.play-btn:active:not(:disabled) {
-    transform: scale(0.94);
-}
-
-.play-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-#seek-slider {
-    flex: 1;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-
-.playback-time {
-    flex-shrink: 0;
-    min-width: 7rem;
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-    text-align: right;
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--color-selected-text);
 }
 
 #chart,
@@ -309,10 +370,24 @@ h1 {
     height: auto;
 }
 
+/* The charts draw at their on-screen size, so give them a fixed shape (the
+   canvas's own size changes as it redraws) and a usable minimum height on
+   phones. */
+#chart,
+#rta-chart {
+    aspect-ratio: 960 / 420;
+    min-height: 300px;
+}
+
+#spectrogram-chart {
+    aspect-ratio: 960 / 280;
+    min-height: 220px;
+}
+
 .rta-stack {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--space-4);
 }
 
 #chart[hidden],
@@ -327,12 +402,22 @@ h1 {
     align-items: center;
     justify-content: center;
     margin: 0;
-    border-radius: 12px;
-    background: rgba(15, 17, 23, 0.82);
-    font-size: 1rem;
-    color: var(--text);
+    border-radius: var(--radius-surface);
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--color-text-ui);
+    font-style: italic;
 }
 
 .loading[hidden] {
     display: none;
+}
+
+@media (max-width: 700px) {
+    .app {
+        padding: var(--space-6) var(--space-4) var(--space-8);
+    }
+
+    .chart-panel {
+        padding: var(--space-3);
+    }
 }

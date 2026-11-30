@@ -13,6 +13,7 @@ import {
     rtaAxisTickFrequencies,
     rtaLogFrequencyScaleY,
 } from "./rtaAxis";
+import { ink, insetInk } from "./ink";
 
 const DB_MIN = -100;
 const DB_MAX = 0;
@@ -115,8 +116,12 @@ export class SpectrogramChart {
         }
 
         ctx.clearRect(0, 0, width, height);
-        ctx.fillStyle = "#171b26";
+        ctx.fillStyle = ink.surface;
         ctx.fillRect(0, 0, width, height);
+        // The plot itself is a dark inset: quiet bands fade into it and loud
+        // ones glow, as on a hardware analyser.
+        ctx.fillStyle = insetInk.background;
+        ctx.fillRect(pad.left, pad.top, plotW, plotBottom - pad.top);
 
         const colW = Math.max(1, plotW / frameCount);
 
@@ -136,20 +141,20 @@ export class SpectrogramChart {
             }
         }
 
-        ctx.fillStyle = "#e8ecf4";
-        ctx.font = "600 15px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = ink.title;
+        ctx.font = ink.titleFont();
         ctx.textAlign = "left";
         ctx.fillText(options.title, pad.left, 24);
 
-        ctx.fillStyle = "#8b95a8";
-        ctx.font = "12px Segoe UI, system-ui, sans-serif";
+        ctx.fillStyle = ink.label;
+        ctx.font = ink.labelFont();
         ctx.fillText(
             `${options.weighting}-weighted dBFS · ${options.durationSec.toFixed(2)} s`,
             pad.left,
             height - 6
         );
 
-        ctx.strokeStyle = "#252b3a";
+        ctx.strokeStyle = insetInk.grid;
         ctx.lineWidth = 1;
 
         const yScaleForFilter = (freq: number) => yForFreq(freq);
@@ -166,7 +171,7 @@ export class SpectrogramChart {
             ctx.lineTo(width - pad.right, y);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
+            ctx.fillStyle = ink.label;
             ctx.textAlign = "right";
             ctx.fillText(formatFrequencyAxis(freq), pad.left - 8, y + 4);
         }
@@ -180,12 +185,12 @@ export class SpectrogramChart {
             ctx.lineTo(x, plotBottom);
             ctx.stroke();
 
-            ctx.fillStyle = "#8b95a8";
+            ctx.fillStyle = ink.label;
             ctx.textAlign = "center";
             ctx.fillText(timeSec.toFixed(1), x, plotBottom + 18);
         }
 
-        ctx.fillStyle = "#8b95a8";
+        ctx.fillStyle = ink.label;
         ctx.textAlign = "center";
         ctx.fillText("Time (s)", pad.left + plotW / 2, height - pad.bottom + 36);
 
@@ -197,14 +202,12 @@ export class SpectrogramChart {
 
         if (options.durationSec > 0 && options.playheadSec >= 0) {
             const playX = pad.left + (options.playheadSec / options.durationSec) * plotW;
-            ctx.strokeStyle = "#ff6b8a";
-            ctx.lineWidth = 2;
-            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = insetInk.playhead;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(playX, pad.top);
             ctx.lineTo(playX, plotBottom);
             ctx.stroke();
-            ctx.setLineDash([]);
         }
     }
 }
