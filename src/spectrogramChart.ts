@@ -13,7 +13,7 @@ import {
     rtaAxisTickFrequencies,
     rtaLogFrequencyScaleY,
 } from "./rtaAxis";
-import { ink, insetInk } from "./ink";
+import { ink, insetInk, SPECTROGRAM_STYLE } from "./ink";
 
 const DB_MIN = -100;
 const DB_MAX = 0;
@@ -35,8 +35,10 @@ export type SpectrogramChartOptions = {
 function levelToRgb(levelDb: number, freqNorm: number): [number, number, number] {
     const t = Math.max(0, Math.min(1, (levelDb - DB_MIN) / (DB_MAX - DB_MIN)));
     const hue = 210 - freqNorm * 50;
-    const sat = 75;
-    const light = 12 + t * 46;
+    // Dark plot: louder is brighter. Light plot: louder is deeper, from a
+    // pale tint near silence to a strong colour at full scale.
+    const sat = SPECTROGRAM_STYLE === "dark" ? 75 : 80;
+    const light = SPECTROGRAM_STYLE === "dark" ? 12 + t * 46 : 96 - t * 60;
     const h = (hue / 360) * 6;
     const c = (1 - Math.abs(2 * (light / 100) - 1)) * (sat / 100);
     const x = c * (1 - Math.abs((h % 2) - 1));
@@ -118,8 +120,7 @@ export class SpectrogramChart {
         ctx.clearRect(0, 0, width, height);
         ctx.fillStyle = ink.surface;
         ctx.fillRect(0, 0, width, height);
-        // The plot itself is a dark inset: quiet bands fade into it and loud
-        // ones glow, as on a hardware analyser.
+        // The plot area: a dark inset or the page's white (SPECTROGRAM_STYLE).
         ctx.fillStyle = insetInk.background;
         ctx.fillRect(pad.left, pad.top, plotW, plotBottom - pad.top);
 

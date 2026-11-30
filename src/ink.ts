@@ -5,8 +5,8 @@
  * theme's current values, used if the stylesheet hasn't loaded.
  *
  * The data colours (traces, RTA bars, spectrogram) are this app's own and
- * stay in the chart files. The spectrogram's plot area is a dark inset, so it
- * has its own ink below.
+ * stay in the chart files. The spectrogram's plot area can be a dark inset,
+ * with its own ink (SPECTROGRAM_STYLE below).
  */
 
 const cache: Record<string, string> = {};
@@ -49,9 +49,26 @@ export const ink = {
     },
 };
 
-/** The spectrogram's dark plot area: an inset display inside the light chart. */
-export const insetInk = {
-    background: "#111827",
-    grid: "rgba(255, 255, 255, 0.10)",
-    playhead: "#f8fafc",
-};
+/**
+ * The spectrogram's plot area:
+ *   "dark"  an inset display inside the light chart: quiet bands fade into
+ *           the dark and loud ones glow, as on a hardware analyser;
+ *   "light" on the page's white, with the colour scale inverted: quiet bands
+ *           are pale and loud ones deep.
+ */
+export const SPECTROGRAM_STYLE = "light" as "dark" | "light";
+
+export const insetInk =
+    SPECTROGRAM_STYLE === "dark"
+        ? { background: "#111827", grid: "rgba(255, 255, 255, 0.10)", playhead: "#f8fafc" }
+        : {
+              get background(): string {
+                  return ink.surface;
+              },
+              get grid(): string {
+                  return ink.grid;
+              },
+              get playhead(): string {
+                  return ink.playhead;
+              },
+          };
