@@ -20,11 +20,21 @@ Open **http://localhost:5173/** in your browser. The app loads a default test to
 ### Run tests (command line)
 
 ```bash
+npm test                      # all of the checks below
 npm run test:spl              # SPL over time on steady 1 kHz tone
 npm run test:leq              # Leq on steady 1 kHz tone
 npm run test:leq:two-level    # Leq/SPL on two-level test file (known answers)
 npm run generate:test-wavs    # Regenerate synthetic test WAV files
 ```
+
+---
+
+## Where it's published
+
+- **GitHub Pages:** <https://chrisp-bacon2024.github.io/FrequenSee/>, deployed by `.github/workflows/deploy.yml` on every push to `main`.
+- **christophermpalmer.com:** <https://christophermpalmer.com/datascience/frequensee/>. The portfolio builds this repository with `npm run build` and serves `dist/`. Pushing to `main` also redeploys the portfolio (`.github/workflows/portfolio-update.yml`), after `npm test` passes there.
+
+The build uses relative paths (`base: "./"` in `vite.config.ts`), so the same `dist/` works at both addresses.
 
 ---
 

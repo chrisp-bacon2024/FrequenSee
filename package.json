@@ -5,6 +5,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "npm run test:spl && npm run test:leq && npm run test:leq:two-level && npm run test:rta",
     "test:spl": "tsx test/spl-over-time.test.ts",
     "test:leq": "tsx test/leq.test.ts",
     "test:leq:two-level": "tsx test/leq-two-level.test.ts",
