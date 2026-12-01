@@ -13,7 +13,7 @@ import {
     RTA_AXIS_MIN_HZ,
     rtaLogFrequencyScale,
 } from "./rtaAxis";
-import { ink } from "./ink";
+import { ink, isDark } from "./ink";
 
 const Y_MIN = -100;
 const Y_MAX = 0;
@@ -166,8 +166,9 @@ export class RtaChart {
                 (Math.log10(band.frequency) - Math.log10(RTA_AXIS_MIN_HZ)) /
                 (Math.log10(RTA_AXIS_MAX_HZ) - Math.log10(RTA_AXIS_MIN_HZ));
             const hue = 210 - t * 50;
-            // Darker than on a dark background, so the bars stand out on white.
-            ctx.fillStyle = `hsl(${hue}, 75%, 45%)`;
+            // Deeper on the light page, brighter on the dark one, so the
+            // bars stand out in either mode.
+            ctx.fillStyle = `hsl(${hue}, 75%, ${isDark() ? 60 : 45}%)`;
             ctx.fillRect(barX, yScale(clampedLevel), barW, barH);
         }
     }

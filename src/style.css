@@ -27,7 +27,7 @@ body {
 }
 
 :where(button, input, select, label):focus-visible {
-    outline: 2px solid var(--color-navy);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
     box-shadow: 0 0 0 4px var(--color-focus-halo);
 }
@@ -309,7 +309,7 @@ body {
 }
 
 .series-toggle:has(input:focus-visible) {
-    outline: 2px solid var(--color-navy);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
 
@@ -403,7 +403,7 @@ body {
     justify-content: center;
     margin: 0;
     border-radius: var(--radius-surface);
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--color-surface-overlay);
     color: var(--color-text-ui);
     font-style: italic;
 }

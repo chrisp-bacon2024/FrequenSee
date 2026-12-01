@@ -2,11 +2,11 @@
  * Colours and type for text and lines drawn on the canvases, read from the
  * christophermpalmer.com theme (linked in index.html), so the charts match
  * the page around them and follow theme updates. The fallbacks are the
- * theme's current values, used if the stylesheet hasn't loaded.
+ * theme's light values, used if the stylesheet hasn't loaded.
  *
- * The data colours (traces, RTA bars, spectrogram) are this app's own and
- * stay in the chart files. The spectrogram's plot area can be a dark inset,
- * with its own ink (SPECTROGRAM_STYLE below).
+ * The site has a light and a dark mode. The theme switches its colours by
+ * itself; canvases have to be redrawn, so charts call onThemeChange() and
+ * redraw, and pick their own data colours with isDark().
  */
 
 const cache: Record<string, string> = {};
@@ -17,6 +17,30 @@ function token(name: string, fallback: string): string {
         cache[name] = value || fallback;
     }
     return cache[name];
+}
+
+const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+/**
+ * True in dark mode: the visitor chose it with the site header's toggle
+ * (data-theme="dark" on <html>), or hasn't chosen and their device is dark.
+ */
+export function isDark(): boolean {
+    const chosen = document.documentElement.getAttribute("data-theme");
+    return chosen ? chosen === "dark" : deviceDark.matches;
+}
+
+/** Calls back after the page switches between light and dark. */
+export function onThemeChange(callback: () => void): void {
+    const changed = () => {
+        for (const name of Object.keys(cache)) delete cache[name];
+        callback();
+    };
+    deviceDark.addEventListener("change", changed);
+    new MutationObserver(changed).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+    });
 }
 
 export const ink = {
@@ -38,7 +62,7 @@ export const ink = {
     },
     /** Playhead: the current position, in the theme's emphasis colour. */
     get playhead(): string {
-        return token("--color-navy", "#284a63");
+        return token("--color-data-main", "#284a63");
     },
     /** Canvas fonts, in the theme's serif. */
     titleFont(): string {
@@ -50,25 +74,24 @@ export const ink = {
 };
 
 /**
- * The spectrogram's plot area:
- *   "dark"  an inset display inside the light chart: quiet bands fade into
- *           the dark and loud ones glow, as on a hardware analyser;
- *   "light" on the page's white, with the colour scale inverted: quiet bands
- *           are pale and loud ones deep.
+ * The spectrogram's colour scale follows the mode:
+ *   dark   quiet bands fade into the dark and loud ones glow, as on a
+ *          hardware analyser;
+ *   light  quiet bands are pale and loud ones deep.
  */
-export const SPECTROGRAM_STYLE = "light" as "dark" | "light";
+export function spectrogramStyle(): "dark" | "light" {
+    return isDark() ? "dark" : "light";
+}
 
-export const insetInk =
-    SPECTROGRAM_STYLE === "dark"
-        ? { background: "#111827", grid: "rgba(255, 255, 255, 0.10)", playhead: "#f8fafc" }
-        : {
-              get background(): string {
-                  return ink.surface;
-              },
-              get grid(): string {
-                  return ink.grid;
-              },
-              get playhead(): string {
-                  return ink.playhead;
-              },
-          };
+/** The spectrogram's plot area: the page surface, with the chart's grid. */
+export const insetInk = {
+    get background(): string {
+        return ink.surface;
+    },
+    get grid(): string {
+        return isDark() ? "rgba(255, 255, 255, 0.10)" : ink.grid;
+    },
+    get playhead(): string {
+        return isDark() ? "#f8fafc" : ink.playhead;
+    },
+};

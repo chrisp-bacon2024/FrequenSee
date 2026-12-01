@@ -19,6 +19,7 @@ import {
 import Wav from "../audio analysis/Wav";
 import { ChartPoint, ChartSeries, SplChart } from "./chart";
 import { RtaChart } from "./rtaChart";
+import { isDark, onThemeChange } from "./ink";
 import { SpectrogramChart } from "./spectrogramChart";
 
 type TraceKey = "SPLZ" | "SPLA" | "SPLC" | "LZEQ" | "LAEQ" | "LCEQ";
@@ -27,7 +28,9 @@ type ViewMode = "time" | "rta";
 type TraceConfig = {
     key: TraceKey;
     label: string;
+    /** On the light page, and the brighter version for the dark one. */
     color: string;
+    darkColor: string;
     kind: "SPL" | "LEQ";
     weighting: Weighting;
     dashed?: boolean;
@@ -35,13 +38,17 @@ type TraceConfig = {
 };
 
 const TRACES: TraceConfig[] = [
-    { key: "SPLZ", label: "SPLZ", color: "#2563eb", kind: "SPL", weighting: "Z", defaultOn: true },
-    { key: "SPLA", label: "SPLA", color: "#db2777", kind: "SPL", weighting: "A", defaultOn: false },
-    { key: "SPLC", label: "SPLC", color: "#b45309", kind: "SPL", weighting: "C", defaultOn: false },
-    { key: "LZEQ", label: "LZEQ", color: "#059669", kind: "LEQ", weighting: "Z", dashed: true, defaultOn: false },
-    { key: "LAEQ", label: "LAEQ", color: "#7c3aed", kind: "LEQ", weighting: "A", dashed: true, defaultOn: false },
-    { key: "LCEQ", label: "LCEQ", color: "#ea580c", kind: "LEQ", weighting: "C", dashed: true, defaultOn: false },
+    { key: "SPLZ", label: "SPLZ", color: "#2563eb", darkColor: "#60a5fa", kind: "SPL", weighting: "Z", defaultOn: true },
+    { key: "SPLA", label: "SPLA", color: "#db2777", darkColor: "#f472b6", kind: "SPL", weighting: "A", defaultOn: false },
+    { key: "SPLC", label: "SPLC", color: "#b45309", darkColor: "#f59e0b", kind: "SPL", weighting: "C", defaultOn: false },
+    { key: "LZEQ", label: "LZEQ", color: "#059669", darkColor: "#34d399", kind: "LEQ", weighting: "Z", dashed: true, defaultOn: false },
+    { key: "LAEQ", label: "LAEQ", color: "#7c3aed", darkColor: "#a78bfa", kind: "LEQ", weighting: "A", dashed: true, defaultOn: false },
+    { key: "LCEQ", label: "LCEQ", color: "#ea580c", darkColor: "#fb923c", kind: "LEQ", weighting: "C", dashed: true, defaultOn: false },
 ];
+
+function traceColor(trace: TraceConfig): string {
+    return isDark() ? trace.darkColor : trace.color;
+}
 
 const STEP_MS = 100;
 const RTA_FFT_SIZE = 2048;
@@ -341,7 +348,7 @@ function populateSeriesToggles(): void {
         const label = document.createElement("label");
         label.className = "series-toggle";
         label.dataset.trace = trace.key;
-        label.style.setProperty("--series-color", trace.color);
+        label.style.setProperty("--series-color", traceColor(trace));
         if (enabledTraces.has(trace.key)) {
             label.classList.add("is-active");
         }
@@ -355,7 +362,7 @@ function populateSeriesToggles(): void {
 
         const swatch = document.createElement("span");
         swatch.className = "series-swatch";
-        swatch.style.setProperty("--series-color", trace.color);
+        swatch.style.setProperty("--series-color", traceColor(trace));
         if (trace.dashed) swatch.classList.add("is-dashed");
 
         const text = document.createElement("span");
@@ -447,7 +454,7 @@ function renderTimeGraph(playheadSec?: number): void {
 
         series.push({
             label: trace.label,
-            color: trace.color,
+            color: traceColor(trace),
             points,
             dashed: trace.dashed,
         });
@@ -661,6 +668,16 @@ fileInput.addEventListener("change", () => {
 });
 
 window.addEventListener("resize", () => {
+    renderActiveView(getPlaybackTimeSec());
+});
+
+// Light and dark mode: recolour the series swatches and redraw the canvases.
+onThemeChange(() => {
+    for (const trace of TRACES) {
+        for (const el of document.querySelectorAll<HTMLElement>(`[data-trace="${trace.key}"], [data-trace="${trace.key}"] .series-swatch`)) {
+            el.style.setProperty("--series-color", traceColor(trace));
+        }
+    }
     renderActiveView(getPlaybackTimeSec());
 });
 
